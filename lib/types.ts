@@ -39,19 +39,36 @@ export interface CompetitionItem {
   CMPET_RATE: string;         // 경쟁률
 }
 
-// APT 특별공급 신청현황
+// APT 특별공급 신청현황 (getAPTSpsplyReqstStus)
+// ※ 가이드 응답명세 기준. 배정세대수(_HSHLDCO)와 접수건수(_CNT, 지역별 분리)로 구성된다.
 export interface SpecialSupplyItem {
-  HOUSE_MANAGE_NO: number;
-  PBLANC_NO: number;
-  MODEL_NO: string;
-  HOUSE_TY: string;
-  SPSPLY_HSHLDCO: number;       // 특별공급 세대수
-  MNYCH_HSHLD_RCEPT_CO: number; // 다자녀
-  NEWMARRRD_HSHLD_RCEPT_CO: number; // 신혼부부
-  LLIFE_FMLY_RCEPT_CO: number;  // 노부모부양
-  INSTT_RECMEND_RCEPT_CO: number; // 기관추천
-  ETC_SPSPLY_RCEPT_CO: number;  // 기타
-  FIRST_LIFE_RCEPT_CO: number;  // 생애최초
+  HOUSE_MANAGE_NO: string;
+  PBLANC_NO: string;
+  HOUSE_TY: string;             // 주택형
+  SPSPLY_HSHLDCO: number;       // 특별공급 총 공급세대수
+
+  // ── 유형별 배정세대수 ──────────────────────────────
+  MNYCH_HSHLDCO: number;             // 다자녀
+  NWWDS_NMTW_HSHLDCO: number;        // 신혼부부
+  LFE_FRST_HSHLDCO: number;          // 생애최초
+  YGMN_HSHLDCO: number;              // 청년
+  OLD_PARNTS_SUPORT_HSHLDCO: number; // 노부모부양
+  NWBB_NWBBSHR_HSHLDCO: number;      // 신생아
+  INSTT_RECOMEND_HSHLDCO: number;    // 기관추천
+  TRANSR_INSTT_ENFSN_HSHLDCO: number;// 이전기관
+
+  // ── 유형별 접수건수 (해당지역/기타경기/기타지역) ────
+  CRSPAREA_MNYCH_CNT: number; CTPRVN_MNYCH_CNT: number; ETC_AREA_MNYCH_CNT: number;
+  CRSPAREA_NWWDS_NMTW_CNT: number; CTPRVN_NWWDS_NMTW_CNT: number; ETC_AREA_NWWDS_NMTW_CNT: number;
+  CRSPAREA_LFE_FRST_CNT: number; CTPRVN_LFE_FRST_CNT: number; ETC_AREA_LFE_FRST_CNT: number;
+  CRSPAREA_YGMN_CNT: number; CTPRVN_YGMN_CNT: number; ETC_AREA_YGMN_CNT: number;
+  CRSPAREA_OPS_CNT: number; CTPRVN_OPS_CNT: number; ETC_AREA_OPS_CNT: number; // 노부모(OPS)
+  CRSPAREA_NWBB_NWBBSHR_CNT: number; CTPRVN_NWBB_NWBBSHR_CNT: number; ETC_AREA_NWBB_NWBBSHR_CNT: number;
+  INSTT_RECOMEND_DCSN_CNT: number;   // 기관추천 접수(확정)
+  INSTT_RECOMEND_PREPAR_CNT: number; // 기관추천 예비자 접수
+  TRANSR_INSTT_ENFSN_CNT: number;    // 이전기관 접수
+
+  SUBSCRPT_RESULT_NM: string;        // 청약결과
 }
 
 // ── API C: 신청·당첨자 통계 (ApplyhomeStatSvc) ───────────────────────

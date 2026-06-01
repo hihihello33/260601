@@ -26,14 +26,22 @@ export default function CompetitionChart({ competition, specialSupply, loading }
     접수: parseInt(c.REQ_CNT) || 0,
   }));
 
+  // 특별공급 유형별 접수건수: 해당지역+기타경기+기타지역 합산 (가이드 getAPTSpsplyReqstStus 명세 기준)
   const pieData = specialSupply.length
     ? [
-        { name: "다자녀", value: sum(specialSupply, "MNYCH_HSHLD_RCEPT_CO") },
-        { name: "신혼부부", value: sum(specialSupply, "NEWMARRRD_HSHLD_RCEPT_CO") },
-        { name: "노부모", value: sum(specialSupply, "LLIFE_FMLY_RCEPT_CO") },
-        { name: "기관추천", value: sum(specialSupply, "INSTT_RECMEND_RCEPT_CO") },
-        { name: "생애최초", value: sum(specialSupply, "FIRST_LIFE_RCEPT_CO") },
-        { name: "기타", value: sum(specialSupply, "ETC_SPSPLY_RCEPT_CO") },
+        { name: "생애최초", value: sumArea(specialSupply, "LFE_FRST") },
+        { name: "신혼부부", value: sumArea(specialSupply, "NWWDS_NMTW") },
+        { name: "다자녀", value: sumArea(specialSupply, "MNYCH") },
+        { name: "노부모", value: sumArea(specialSupply, "OPS") },
+        { name: "청년", value: sumArea(specialSupply, "YGMN") },
+        { name: "신생아", value: sumArea(specialSupply, "NWBB_NWBBSHR") },
+        {
+          name: "기관추천",
+          value:
+            sum(specialSupply, "INSTT_RECOMEND_DCSN_CNT") +
+            sum(specialSupply, "INSTT_RECOMEND_PREPAR_CNT"),
+        },
+        { name: "이전기관", value: sum(specialSupply, "TRANSR_INSTT_ENFSN_CNT") },
       ].filter((d) => d.value > 0)
     : [];
 
@@ -84,6 +92,15 @@ export default function CompetitionChart({ competition, specialSupply, loading }
   );
 }
 
-function sum<T>(items: T[], key: keyof T): number {
+function sum(items: SpecialSupplyItem[], key: keyof SpecialSupplyItem): number {
   return items.reduce((acc, item) => acc + (Number(item[key]) || 0), 0);
+}
+
+// 한 특별공급 유형의 접수건수를 해당지역(CRSPAREA)+기타경기(CTPRVN)+기타지역(ETC_AREA) 합산
+function sumArea(items: SpecialSupplyItem[], type: string): number {
+  return (
+    sum(items, `CRSPAREA_${type}_CNT` as keyof SpecialSupplyItem) +
+    sum(items, `CTPRVN_${type}_CNT` as keyof SpecialSupplyItem) +
+    sum(items, `ETC_AREA_${type}_CNT` as keyof SpecialSupplyItem)
+  );
 }

@@ -1,65 +1,106 @@
 "use client";
 
-import { ApplicantItem } from "@/lib/types";
+import {
+  BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend,
+} from "recharts";
+import { ReqstAreaItem, PrzwnerAreaItem } from "@/lib/types";
 
 interface Props {
-  items: ApplicantItem[];
+  reqst: ReqstAreaItem[];
+  przwner: PrzwnerAreaItem[];
   loading: boolean;
+  statYm: string;
 }
 
-export default function ApplicantsCard({ items, loading }: Props) {
-  if (loading) return <div className="text-center py-6 text-gray-400">불러오는 중...</div>;
+export default function ApplicantsCard({ reqst, przwner, loading, statYm }: Props) {
+  if (loading) return <div className="text-center py-8 text-gray-400 text-sm">불러오는 중...</div>;
 
-  const totalApply = items.reduce((acc, i) => acc + (Number(i.typeByAplyCnt) || 0), 0);
-  const totalWinner = items.reduce((acc, i) => acc + (Number(i.przwnerCo) || 0), 0);
-  const avgRate = totalWinner > 0 ? (totalApply / totalWinner).toFixed(1) : "-";
+  const totalReqst = reqst.reduce((a, i) => a + (i.AGE_30 + i.AGE_40 + i.AGE_50 + i.AGE_60), 0);
+  const totalPrzwner = przwner.reduce((a, i) => a + (i.AGE_30 + i.AGE_40 + i.AGE_50 + i.AGE_60), 0);
+  const avgRate = totalPrzwner > 0 ? (totalReqst / totalPrzwner).toFixed(1) : "-";
+
+  // 지역별 바 차트 데이터 (신청 vs 당첨)
+  const areaMap: Record<string, { 지역: string; 신청: number; 당첨: number }> = {};
+  for (const r of reqst) {
+    const nm = r.SUBSCRPT_AREA_CODE_NM;
+    if (!areaMap[nm]) areaMap[nm] = { 지역: nm, 신청: 0, 당첨: 0 };
+    areaMap[nm].신청 += r.AGE_30 + r.AGE_40 + r.AGE_50 + r.AGE_60;
+  }
+  for (const p of przwner) {
+    const nm = p.SUBSCRPT_AREA_CODE_NM;
+    if (!areaMap[nm]) areaMap[nm] = { 지역: nm, 신청: 0, 당첨: 0 };
+    areaMap[nm].당첨 += p.AGE_30 + p.AGE_40 + p.AGE_50 + p.AGE_60;
+  }
+  const areaData = Object.values(areaMap).sort((a, b) => b.신청 - a.신청).slice(0, 15);
+
+  // 연령별 파이 (신청자)
+  const ageReqst = reqst.reduce(
+    (acc, i) => {
+      acc["30대이하"] += Number(i.AGE_30) || 0;
+      acc["40대"] += Number(i.AGE_40) || 0;
+      acc["50대"] += Number(i.AGE_50) || 0;
+      acc["60대이상"] += Number(i.AGE_60) || 0;
+      return acc;
+    },
+    { "30대이하": 0, "40대": 0, "50대": 0, "60대이상": 0 },
+  );
+  const ageData = Object.entries(ageReqst).map(([name, value]) => ({ name, value }));
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
+      {/* 요약 카드 */}
       <div className="grid grid-cols-3 gap-4">
-        <StatCard label="총 신청건수" value={totalApply.toLocaleString()} unit="건" color="blue" />
-        <StatCard label="총 당첨자수" value={totalWinner.toLocaleString()} unit="명" color="green" />
+        <StatCard label="총 신청건수" value={totalReqst.toLocaleString()} unit="건" color="blue" />
+        <StatCard label="총 당첨자수" value={totalPrzwner.toLocaleString()} unit="명" color="green" />
         <StatCard label="평균 경쟁률" value={avgRate} unit="배" color="amber" />
       </div>
-      {items.length > 0 && (
-        <div className="overflow-x-auto rounded-xl border border-gray-100 shadow-sm">
-          <table className="min-w-full text-sm">
-            <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
-              <tr>
-                <th className="px-4 py-3 text-left">단지명</th>
-                <th className="px-4 py-3 text-left">공급유형</th>
-                <th className="px-4 py-3 text-right">신청건수</th>
-                <th className="px-4 py-3 text-right">당첨자수</th>
-                <th className="px-4 py-3 text-right">경쟁률</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-50 bg-white">
-              {items.map((item, i) => {
-                const rate = item.przwnerCo > 0
-                  ? (item.typeByAplyCnt / item.przwnerCo).toFixed(1)
-                  : "-";
-                return (
-                  <tr key={i}>
-                    <td className="px-4 py-3 font-medium text-gray-900">{item.houseName}</td>
-                    <td className="px-4 py-3 text-gray-500">{item.suplytyNm}</td>
-                    <td className="px-4 py-3 text-right text-gray-700">{Number(item.typeByAplyCnt).toLocaleString()}</td>
-                    <td className="px-4 py-3 text-right text-gray-700">{Number(item.przwnerCo).toLocaleString()}</td>
-                    <td className="px-4 py-3 text-right font-semibold text-blue-600">{rate}배</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+
+      {reqst.length === 0 && przwner.length === 0 ? (
+        <p className="text-center text-gray-400 py-6 text-sm">
+          조회할 지역·기간을 선택하면 신청·당첨자 통계가 표시됩니다
+        </p>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* 지역별 신청 vs 당첨 */}
+          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+            <h3 className="text-sm font-semibold text-gray-700 mb-4">
+              지역별 신청 vs 당첨 ({statYm})
+            </h3>
+            <ResponsiveContainer width="100%" height={280}>
+              <BarChart data={areaData} margin={{ left: 0, right: 10, top: 5, bottom: 40 }}>
+                <XAxis dataKey="지역" tick={{ fontSize: 11 }} angle={-30} textAnchor="end" />
+                <YAxis tick={{ fontSize: 11 }} />
+                <Tooltip formatter={(v) => [Number(v).toLocaleString(), ""]} />
+                <Legend />
+                <Bar dataKey="신청" fill="#3b82f6" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="당첨" fill="#10b981" radius={[3, 3, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+
+          {/* 연령별 신청 분포 */}
+          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+            <h3 className="text-sm font-semibold text-gray-700 mb-4">
+              연령별 신청 분포 ({statYm})
+            </h3>
+            <ResponsiveContainer width="100%" height={280}>
+              <BarChart data={ageData} margin={{ left: 0, right: 10, top: 5, bottom: 10 }}>
+                <XAxis dataKey="name" tick={{ fontSize: 12 }} />
+                <YAxis tick={{ fontSize: 11 }} />
+                <Tooltip formatter={(v) => [Number(v).toLocaleString(), "신청건수"]} />
+                <Bar dataKey="value" fill="#8b5cf6" radius={[4, 4, 0, 0]} name="신청건수" />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
         </div>
-      )}
-      {items.length === 0 && (
-        <p className="text-center text-gray-400 py-6 text-sm">단지를 선택하면 신청·당첨자 정보가 표시됩니다</p>
       )}
     </div>
   );
 }
 
-function StatCard({ label, value, unit, color }: { label: string; value: string; unit: string; color: "blue" | "green" | "amber" }) {
+function StatCard({
+  label, value, unit, color,
+}: { label: string; value: string; unit: string; color: "blue" | "green" | "amber" }) {
   const colorMap = {
     blue: "bg-blue-50 text-blue-700 border-blue-100",
     green: "bg-green-50 text-green-700 border-green-100",

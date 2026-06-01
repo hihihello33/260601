@@ -1,16 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
-import { fetchApplicants } from "@/lib/api";
+import { fetchReqstAreaStat, fetchPrzwnerAreaStat } from "@/lib/api";
 
 export async function GET(req: NextRequest) {
   const sp = req.nextUrl.searchParams;
   try {
-    const data = await fetchApplicants({
-      pageNo: sp.get("pageNo") ?? "1",
-      numOfRows: sp.get("numOfRows") ?? "20",
-      houseManageNo: sp.get("houseManageNo") ?? undefined,
-    });
-    return NextResponse.json(data);
+    const base = {
+      page: Number(sp.get("page") ?? 1),
+      perPage: Number(sp.get("perPage") ?? 50),
+      statDeGte: sp.get("statDeGte") ?? undefined,
+      statDeLte: sp.get("statDeLte") ?? undefined,
+      subscrptAreaCode: sp.get("subscrptAreaCode") ?? undefined,
+    };
+    const [reqst, przwner] = await Promise.all([
+      fetchReqstAreaStat(base),
+      fetchPrzwnerAreaStat(base),
+    ]);
+    return NextResponse.json({ reqst, przwner });
   } catch (e) {
-    return NextResponse.json({ error: String(e) }, { status: 500 });
+    const msg = e instanceof Error ? e.message : String(e);
+    return NextResponse.json({ error: msg }, { status: 500 });
   }
 }

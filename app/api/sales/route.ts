@@ -5,15 +5,16 @@ export async function GET(req: NextRequest) {
   const sp = req.nextUrl.searchParams;
   try {
     const data = await fetchSales({
-      pageNo: sp.get("pageNo") ?? "1",
-      numOfRows: sp.get("numOfRows") ?? "20",
+      page: Number(sp.get("page") ?? 1),
+      perPage: Number(sp.get("perPage") ?? 20),
+      subscrptAreaCodeNm: sp.get("subscrptAreaCodeNm") ?? undefined,
+      rcritPblancDeGte: sp.get("rcritPblancDeGte") ?? undefined,
+      rcritPblancDeLte: sp.get("rcritPblancDeLte") ?? undefined,
       houseSecd: sp.get("houseSecd") ?? undefined,
-      sido: sp.get("sido") ?? undefined,
-      startdate: sp.get("startdate") ?? undefined,
-      enddate: sp.get("enddate") ?? undefined,
     });
     return NextResponse.json(data);
   } catch (e) {
-    return NextResponse.json({ error: String(e) }, { status: 500 });
+    const msg = e instanceof Error ? e.message : String(e);
+    return NextResponse.json({ error: msg }, { status: 500 });
   }
 }

@@ -5,12 +5,14 @@ export async function GET(req: NextRequest) {
   const sp = req.nextUrl.searchParams;
   try {
     const data = await fetchCompetition({
-      pageNo: sp.get("pageNo") ?? "1",
-      numOfRows: sp.get("numOfRows") ?? "20",
+      page: Number(sp.get("page") ?? 1),
+      perPage: Number(sp.get("perPage") ?? 100),
       houseManageNo: sp.get("houseManageNo") ?? undefined,
+      pblancNo: sp.get("pblancNo") ?? undefined,
     });
     return NextResponse.json(data);
   } catch (e) {
-    return NextResponse.json({ error: String(e) }, { status: 500 });
+    const msg = e instanceof Error ? e.message : String(e);
+    return NextResponse.json({ error: msg }, { status: 500 });
   }
 }

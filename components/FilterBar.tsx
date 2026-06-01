@@ -1,18 +1,33 @@
 "use client";
 
-const SIDO_LIST = [
-  "전체", "서울", "경기", "인천", "부산", "대구", "광주", "대전", "울산",
-  "세종", "강원", "충북", "충남", "전북", "전남", "경북", "경남", "제주",
+export const SIDO_LIST = [
+  { label: "전체", code: "", name: "" },
+  { label: "서울", code: "100", name: "서울" },
+  { label: "강원", code: "200", name: "강원" },
+  { label: "대전", code: "300", name: "대전" },
+  { label: "충남", code: "312", name: "충남" },
+  { label: "세종", code: "338", name: "세종" },
+  { label: "충북", code: "360", name: "충북" },
+  { label: "인천", code: "400", name: "인천" },
+  { label: "경기", code: "410", name: "경기" },
+  { label: "광주", code: "500", name: "광주" },
+  { label: "전남", code: "513", name: "전남" },
+  { label: "전북", code: "560", name: "전북" },
+  { label: "부산", code: "600", name: "부산" },
+  { label: "경남", code: "621", name: "경남" },
+  { label: "울산", code: "680", name: "울산" },
+  { label: "제주", code: "690", name: "제주" },
+  { label: "대구", code: "700", name: "대구" },
+  { label: "경북", code: "712", name: "경북" },
 ];
 
 interface FilterBarProps {
-  sido: string;
-  startdate: string;
-  enddate: string;
-  onChange: (key: "sido" | "startdate" | "enddate", value: string) => void;
+  sido: string;         // 지역명 (공급지역명, e.g. "서울")
+  statYm: string;       // 조회 연월 YYYY-MM
+  onChange: (key: "sido" | "statYm", value: string) => void;
 }
 
-export default function FilterBar({ sido, startdate, enddate, onChange }: FilterBarProps) {
+export default function FilterBar({ sido, statYm, onChange }: FilterBarProps) {
   return (
     <div className="flex flex-wrap gap-4 items-end bg-white p-4 rounded-xl shadow-sm border border-gray-100">
       <div className="flex flex-col gap-1">
@@ -23,25 +38,16 @@ export default function FilterBar({ sido, startdate, enddate, onChange }: Filter
           className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
         >
           {SIDO_LIST.map((s) => (
-            <option key={s} value={s === "전체" ? "" : s}>{s}</option>
+            <option key={s.code} value={s.name}>{s.label}</option>
           ))}
         </select>
       </div>
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-gray-500">청약접수 시작일</label>
+        <label className="text-xs font-medium text-gray-500">조회 연월</label>
         <input
-          type="date"
-          value={startdate}
-          onChange={(e) => onChange("startdate", e.target.value)}
-          className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-      </div>
-      <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-gray-500">청약접수 종료일</label>
-        <input
-          type="date"
-          value={enddate}
-          onChange={(e) => onChange("enddate", e.target.value)}
+          type="month"
+          value={statYm}
+          onChange={(e) => onChange("statYm", e.target.value)}
           className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
       </div>

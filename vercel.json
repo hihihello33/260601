@@ -1,0 +1,5 @@
+{
+  "env": {
+    "PUBLIC_DATA_API_KEY": "@public_data_api_key"
+  }
+}
